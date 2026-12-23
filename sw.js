@@ -1,6 +1,6 @@
 // Sing Mic: keeps a copy of the app on the device, so it opens and works without internet.
-// build-locked.sh replaces c2c503e05fa6 on every build, so phones and tablets pick up the new files after an update.
-const CACHE = 'sing-mic-c2c503e05fa6';
+// build-locked.sh replaces a22360b68617 on every build, so phones and tablets pick up the new files after an update.
+const CACHE = 'sing-mic-a22360b68617';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;      // YouTube and anything else goes straight to the network
-  if (req.mode === 'navigate') {
+  const home = new URL('./', self.location).pathname;      // only the app page itself may become the saved copy, not some other file opened in a tab
+  if (req.mode === 'navigate' && (url.pathname === home || url.pathname === home + 'index.html')) {
     // The page itself: ask the network first, so an update shows on the very next open.
     // With no internet (or a very slow one) the saved copy opens instead.
     e.respondWith(caches.open(CACHE).then(async (c) => {
