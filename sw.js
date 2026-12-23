@@ -1,6 +1,6 @@
 // Sing Mic: keeps a copy of the app on the device, so it opens and works without internet.
-// build-locked.sh replaces 1b4c560a701e on every build, so phones and tablets pick up the new files after an update.
-const CACHE = 'sing-mic-1b4c560a701e';
+// build-locked.sh replaces bf905edc2e0b on every build, so phones and tablets pick up the new files after an update.
+const CACHE = 'sing-mic-bf905edc2e0b';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
