@@ -1,6 +1,6 @@
 // Sing Mic: keeps a copy of the app on the device, so it opens and works without internet.
-// build-locked.sh replaces 3725412f5e20 on every build, so phones and tablets pick up the new files after an update.
-const CACHE = 'sing-mic-3725412f5e20';
+// build-locked.sh replaces f9e1dd31e4c0 on every build, so phones and tablets pick up the new files after an update.
+const CACHE = 'sing-mic-f9e1dd31e4c0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
         .then(async (res) => {
           if (!res.ok) return null;
           if (res.redirected) return Response.redirect(res.url);
-          await Promise.all([c.put('./index.html', res.clone()), c.put('./', res.clone())]);
+          try { await Promise.all([c.put('./index.html', res.clone()), c.put('./', res.clone())]); } catch (e) {}      // no room left on the device: the new page is shown all the same
           return res;
         })
         .catch(() => null);
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const cached = await c.match(req, { ignoreSearch: true });
     const fresh = fetch(req)
-      .then((res) => { if (res.ok) c.put(req, res.clone()); return res; })
+      .then((res) => { if (res.ok) c.put(req, res.clone()).catch(() => {}); return res; })
       .catch(() => null);
     if (cached) { e.waitUntil(fresh); return cached; }
     return (await fresh) || Response.error();
